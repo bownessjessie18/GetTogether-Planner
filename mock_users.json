@@ -1,0 +1,81 @@
+{
+  "event_name": "Friday/Weekend Catchup",
+  "city": "Brisbane, QLD",
+  "candidate_dates": [
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13"
+  ],
+  "friends": [
+    {
+      "id": "f1",
+      "name": "Alex",
+      "suburb": "New Farm",
+      "max_budget_aud": 60,
+      "availability": {
+        "2026-12-11": "free",
+        "2026-12-12": "free",
+        "2026-12-13": "maybe"
+      },
+      "dietary_restrictions": ["vegetarian"],
+      "vibe_preferences": ["casual", "outdoor seating", "good cocktails"],
+      "cuisine_preferences": ["Italian", "Modern Australian", "Thai"]
+    },
+    {
+      "id": "f2",
+      "name": "Sam",
+      "suburb": "West End",
+      "max_budget_aud": 45,
+      "availability": {
+        "2026-12-11": "no",
+        "2026-12-12": "free",
+        "2026-12-13": "free"
+      },
+      "dietary_restrictions": [],
+      "vibe_preferences": ["laid-back", "not too loud", "good craft beer"],
+      "cuisine_preferences": ["Mexican", "Thai", "Pub food"]
+    },
+    {
+      "id": "f3",
+      "name": "Jordan",
+      "suburb": "Paddington",
+      "max_budget_aud": 80,
+      "availability": {
+        "2026-12-11": "free",
+        "2026-12-12": "maybe",
+        "2026-12-13": "no"
+      },
+      "dietary_restrictions": ["gluten-free"],
+      "vibe_preferences": ["lively", "share plates", "good wine list"],
+      "cuisine_preferences": ["Japanese", "Italian", "Mediterranean"]
+    },
+    {
+      "id": "f4",
+      "name": "Taylor",
+      "suburb": "South Brisbane",
+      "max_budget_aud": 50,
+      "availability": {
+        "2026-12-11": "maybe",
+        "2026-12-12": "free",
+        "2026-12-13": "free"
+      },
+      "dietary_restrictions": ["nut allergy"],
+      "vibe_preferences": ["cozy", "easy to talk", "near public transport"],
+      "cuisine_preferences": ["Italian", "Vietnamese", "Modern Australian"]
+    },
+    {
+      "id": "f5",
+      "name": "Casey",
+      "suburb": "Fortitude Valley",
+      "max_budget_aud": 70,
+      "availability": {
+        "2026-12-11": "free",
+        "2026-12-12": "free",
+        "2026-12-13": "no"
+      },
+      "dietary_restrictions": [],
+      "vibe_preferences": ["casual", "good atmosphere", "share plates"],
+      "cuisine_preferences": ["Mexican", "Japanese", "Italian"]
+    }
+  ]
+}
