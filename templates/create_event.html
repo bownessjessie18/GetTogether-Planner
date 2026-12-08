@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GetTogether Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Reenie+Beanie&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --taupe: #b9ae9f;
+    --paper: #f1ece0;
+    --ink: #1a1816;
+    --grey: #a9a49b;
+    --pink: #f48fc3;
+    --pink-deep: #e0509d;
+    --pink-soft: #f9c6e0;
+    --err: #c0214f;
+    --script: "Shrikhand", "Georgia", serif;
+    --hand: "Reenie Beanie", "Bradley Hand", "Segoe Print", cursive;
+    --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .14 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); background: var(--taupe);
+    font: 400 1rem/1.5 var(--body);
+    padding: max(18px, env(safe-area-inset-top)) 14px max(40px, env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 22px; }
+
+  .slide {
+    position: relative; background: var(--paper) var(--grain); border-radius: 6px;
+    padding: 26px 22px; box-shadow: 0 2px 0 rgba(0,0,0,.04), 0 18px 30px -18px rgba(40,30,20,.55);
+  }
+  .tilt-l { transform: rotate(-.6deg); }
+  .tilt-r { transform: rotate(.5deg); }
+  .hand { font-family: var(--hand); font-size: 1.7rem; line-height: 1; margin: 0; }
+
+  /* hero */
+  .hero { padding-top: 30px; overflow: hidden; }
+  .hero .hand { max-width: 14ch; }
+  .hero .hand.side { position: absolute; right: 20px; top: 62px; font-size: 1.5rem; transform: rotate(4deg); max-width: 11ch; text-align: left; }
+  .logo {
+    font: 400 clamp(3.2rem, 17vw, 7rem)/.84 var(--script); color: var(--pink); margin: 22px 0 0;
+    letter-spacing: -.01em; text-align: center; transform: rotate(-4deg); transform-origin: center;
+    text-shadow: 3px 3px 0 var(--pink-soft);
+  }
+  .logo span { display: block; }
+  .logo span + span { margin-top: .04em; }
+  .caption { font-size: .72rem; color: #4b463f; margin: 26px 0 0; display: flex; justify-content: space-between; gap: 12px; }
+  .squig { width: 130px; height: 28px; display: block; margin: 14px auto 0; }
+
+  /* form slide */
+  .big { font: 700 clamp(1.8rem, 7.5vw, 2.5rem)/1.02 var(--body); letter-spacing: -.035em; margin: 0 0 22px; color: var(--grey); }
+  .big strong { color: var(--ink); font-weight: 700; display: block; }
+  .field { margin-bottom: 22px; }
+  label, .label { display: block; font: 400 1.55rem/1 var(--hand); margin-bottom: 2px; }
+  .sub { font-size: .8rem; color: #6a645b; margin: 8px 0 0; }
+  input[type=text], input[type=date] {
+    width: 100%; font: 500 1.05rem var(--body); color: var(--ink); background: transparent;
+    border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 10px 2px; min-height: 48px;
+  }
+  input::placeholder { color: #9b958b; }
+  input:focus { outline: none; background: var(--pink-soft); border-bottom-color: var(--pink-deep); }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--pink-deep); outline-offset: 3px; }
+  .row { display: flex; gap: 10px; align-items: flex-end; }
+  .row > input { flex: 1; min-width: 0; }
+  button { font: 700 1rem var(--body); cursor: pointer; border: 2px solid var(--ink); min-height: 46px; padding: 0 20px; border-radius: 999px; }
+  .btn-add { background: var(--pink); color: var(--ink); }
+  .btn-main {
+    width: 100%; min-height: 58px; font-size: 1.1rem; background: var(--ink); color: var(--pink);
+    box-shadow: 5px 5px 0 var(--pink);
+  }
+  .btn-main:disabled { opacity: .65; cursor: progress; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--pink); border: 2px solid var(--ink);
+    border-radius: 999px; padding: 4px 4px 4px 14px; font-weight: 700; font-size: .9rem;
+  }
+  .chip:nth-child(odd) { transform: rotate(-2deg); }
+  .chip:nth-child(even) { transform: rotate(1.5deg); background: var(--paper); }
+  .chip button { min-height: 26px; width: 26px; padding: 0; background: var(--ink); color: var(--paper); border: 0; font-size: 1rem; line-height: 1; }
+  .status { font: 400 1.5rem/1.1 var(--hand); margin: 16px 0 0; min-height: 1.1em; }
+  .status.err { color: var(--err); }
+
+  /* result: pink envelope with a note */
+  #result[hidden] { display: none; }
+  .envelope { background: var(--pink) var(--grain); padding: 22px 18px 26px; border-radius: 6px; }
+  .envelope::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 64px; background: #ee7db7;
+    clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 6px 6px 0 0; opacity: .9;
+  }
+  .wrapup { position: relative; margin: 0 0 18px; font: 700 clamp(1.8rem, 8vw, 2.6rem)/.95 var(--body); letter-spacing: -.04em; text-align: right; }
+  .wrapup small { display: block; font: 400 1.7rem/1 var(--hand); letter-spacing: 0; }
+  .note {
+    position: relative; background: #fffdf7; padding: 22px 18px; transform: rotate(-1.2deg);
+    box-shadow: 0 8px 18px -8px rgba(80,20,50,.5);
+    background-image: repeating-linear-gradient(transparent 0 30px, #e3dccb 30px 31px);
+  }
+  .note::after { /* tape */
+    content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 24px; margin-left: -45px;
+    background: rgba(255,224,138,.75); transform: rotate(3deg);
+  }
+  .eid { margin: 0 0 16px; }
+  .eid b { font: 400 2rem/1.1 var(--script); color: var(--pink-deep); word-break: break-all; }
+  .link { margin-top: 16px; }
+  .link a { display: block; font-weight: 500; font-size: .86rem; color: var(--ink); word-break: break-all; margin: 2px 0 8px; text-decoration-color: var(--pink-deep); text-underline-offset: 3px; }
+  .link button { min-height: 40px; background: var(--paper); font-size: .9rem; padding: 0 16px; }
+  .link button.done { background: var(--ink); color: var(--pink); }
+  footer { text-align: center; font-size: .72rem; color: #4b463f; }
+
+  @media (min-width: 640px) {
+    .slide { padding: 34px 38px; }
+    .btn-main { width: auto; min-width: 240px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: transform .12s ease; }
+    button:active { transform: translate(2px, 2px); }
+    .stamp { animation: pop .45s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes pop { from { transform: scale(.85) rotate(-4deg); opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="slide hero tilt-l">
+    <p class="hand">Hi. Got a crew to herd?</p>
+    <p class="hand side">let me be your guide</p>
+    <h1 class="logo"><span>Get</span><span>Together</span></h1>
+    <svg class="squig" viewBox="0 0 130 28" fill="none" stroke="#1a1816" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 20C20 2 30 28 48 14S70 2 84 16s22 6 44-8"/></svg>
+    <p class="caption"><span>Event Planner / Date Wrangler</span><span>made for group chats</span></p>
+  </header>
+
+  <form class="slide tilt-r" id="form" novalidate>
+    <h2 class="big">it's not just a date,<strong>it's picking one together.</strong></h2>
+
+    <div class="field">
+      <label for="title">what's the plan?</label>
+      <input type="text" id="title" name="title" placeholder="Saturday barbecue at Southbank" autocomplete="off" required>
+    </div>
+
+    <div class="field">
+      <label for="city">where?</label>
+      <input type="text" id="city" name="city" value="Brisbane" autocomplete="address-level2" required>
+    </div>
+
+    <div class="field">
+      <span class="label" id="dates-label">which days could work?</span>
+      <div class="row">
+        <input type="date" id="datePick" aria-labelledby="dates-label">
+        <button type="button" class="btn-add" id="addDate">Add date</button>
+      </div>
+      <div class="chips" id="chips" aria-live="polite"></div>
+      <label for="datesText" class="sub" style="font:500 .8rem var(--body);margin-top:14px">Or paste dates, comma-separated (YYYY-MM-DD)</label>
+      <input type="text" id="datesText" placeholder="2026-12-20, 2026-12-21" autocomplete="off" inputmode="numeric">
+    </div>
+
+    <button type="submit" class="btn-main" id="submit">Create event</button>
+    <p class="status" id="status" role="status"></p>
+  </form>
+
+  <section class="slide envelope tilt-l stamp" id="result" hidden aria-live="polite">
+    <p class="wrapup"><small>and</small>that's a wrap.</p>
+    <div class="note">
+      <p class="eid hand">Your event ID is <b id="eventId"></b></p>
+
+      <div class="link">
+        <div class="label">send this to get answers</div>
+        <a id="surveyLink" target="_blank" rel="noopener"></a>
+        <button type="button" data-copy="surveyLink">Copy survey link</button>
+      </div>
+
+      <div class="link">
+        <div class="label">send this to get votes</div>
+        <a id="voteLink" target="_blank" rel="noopener"></a>
+        <button type="button" data-copy="voteLink">Copy voting link</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>posts to <span id="apiLabel"></span></footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var API_BASE = ""; // change if your API runs elsewhere
+  var dates = [];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), chips = $("chips"), statusEl = $("status"), submitBtn = $("submit");
+  $("apiLabel").textContent = API_BASE + "/events";
+  $("datePick").min = new Date().toISOString().slice(0, 10);
+
+  function setStatus(msg, isErr) {
+    statusEl.textContent = msg || "";
+    statusEl.className = "status" + (isErr ? " err" : "");
+  }
+
+  function isValidDate(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var d = new Date(s + "T00:00:00Z");
+    return !isNaN(d) && d.toISOString().slice(0, 10) === s;
+  }
+
+  function pretty(s) {
+    var d = new Date(s + "T00:00:00");
+    return d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function renderChips() {
+    chips.textContent = "";
+    dates.forEach(function (d) {
+      var chip = document.createElement("span");
+      chip.className = "chip";
+      chip.appendChild(document.createTextNode(pretty(d)));
+      var x = document.createElement("button");
+      x.type = "button";
+      x.setAttribute("aria-label", "Remove " + pretty(d));
+      x.textContent = "\u00d7";
+      x.addEventListener("click", function () {
+        dates = dates.filter(function (v) { return v !== d; });
+        renderChips();
+      });
+      chip.appendChild(x);
+      chips.appendChild(chip);
+    });
+  }
+
+  function addDates(list) {
+    var bad = [];
+    list.forEach(function (s) {
+      s = s.trim();
+      if (!s) return;
+      if (!isValidDate(s)) { bad.push(s); return; }
+      if (dates.indexOf(s) === -1) dates.push(s);
+    });
+    dates.sort();
+    renderChips();
+    return bad;
+  }
+
+  $("addDate").addEventListener("click", function () {
+    var v = $("datePick").value;
+    if (!v) { setStatus("Pick a date first, then hit Add date.", true); return; }
+    addDates([v]);
+    $("datePick").value = "";
+    setStatus("");
+  });
+
+  $("datesText").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); consumeText(); }
+  });
+  $("datesText").addEventListener("blur", consumeText);
+
+  function consumeText() {
+    var input = $("datesText");
+    if (!input.value.trim()) return;
+    var bad = addDates(input.value.split(","));
+    input.value = bad.join(", ");
+    if (bad.length) setStatus("Not valid dates: " + bad.join(", ") + ". Use YYYY-MM-DD.", true);
+    else setStatus("");
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    consumeText();
+    var title = $("title").value.trim();
+    var city = $("city").value.trim();
+    if (!title) { setStatus("Give the plan a title.", true); $("title").focus(); return; }
+    if (!city) { setStatus("Add a city.", true); $("city").focus(); return; }
+    if (!dates.length) { setStatus("Add at least one candidate date.", true); return; }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Creating\u2026";
+    setStatus("");
+
+    fetch(API_BASE + "/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: title, city: city, candidate_dates: dates })
+    })
+    .then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (_) {}
+        if (!res.ok) {
+          var detail = data && (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail || data));
+          throw new Error("The server replied " + res.status + (detail ? ": " + detail : "."));
+        }
+        return data || {};
+      });
+    })
+    .then(function (data) {
+      var id = data.id != null ? data.id : (data.event_id != null ? data.event_id : null);
+      if (id == null) throw new Error("The server didn\u2019t return an event ID.");
+      window.location.href = "/survey/" + encodeURIComponent(String(id));;
+    })
+    .catch(function (err) {
+      var offline = err instanceof TypeError;
+      setStatus(offline
+        ? "Can\u2019t reach " + API_BASE + ". Check the server is running and allows CORS from this page."
+        : err.message, true);
+    })
+    .then(function () {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Create event";
+    });
+  });
+
+  function showResult(id) {
+    var enc = encodeURIComponent(id);
+    $("eventId").textContent = id;
+    var s = API_BASE + "/survey/" + enc, v = API_BASE + "/vote/" + enc;
+    $("surveyLink").href = s; $("surveyLink").textContent = s;
+    $("voteLink").href = v; $("voteLink").textContent = v;
+    var box = $("result");
+    box.hidden = false;
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? resolve() : reject(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    var original = btn.textContent;
+    btn.addEventListener("click", function () {
+      var text = $(btn.getAttribute("data-copy")).textContent;
+      copyText(text).then(function () {
+        btn.textContent = "Copied";
+        btn.classList.add("done");
+      }, function () {
+        btn.textContent = "Press and hold the link to copy";
+      }).then(function () {
+        setTimeout(function () { btn.textContent = original; btn.classList.remove("done"); }, 1800);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

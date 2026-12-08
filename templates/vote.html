@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GetTogether Vote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Reenie+Beanie&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --taupe: #b9ae9f; --paper: #f1ece0; --ink: #1a1816; --grey: #a9a49b;
+    --pink: #f48fc3; --pink-deep: #e0509d; --pink-soft: #f9c6e0; --err: #c0214f;
+    --script: "Shrikhand", "Georgia", serif;
+    --hand: "Reenie Beanie", "Bradley Hand", "Segoe Print", cursive;
+    --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .14 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); background: var(--taupe);
+    font: 400 1rem/1.5 var(--body);
+    padding: max(18px, env(safe-area-inset-top)) 14px max(40px, env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 22px; }
+  .slide {
+    position: relative; background: var(--paper) var(--grain); border-radius: 6px;
+    padding: 26px 22px; box-shadow: 0 2px 0 rgba(0,0,0,.04), 0 18px 30px -18px rgba(40,30,20,.55);
+  }
+  .tilt-l { transform: rotate(-.6deg); }
+  .tilt-r { transform: rotate(.5deg); }
+  .hand { font-family: var(--hand); font-size: 1.7rem; line-height: 1; margin: 0; }
+
+  .hero { padding-top: 30px; overflow: hidden; }
+  .hero .hand.side { position: absolute; right: 20px; top: 62px; font-size: 1.5rem; transform: rotate(4deg); max-width: 11ch; }
+  .logo {
+    font: 400 clamp(4rem, 24vw, 8rem)/.85 var(--script); color: var(--pink); margin: 22px 0 0;
+    text-align: center; transform: rotate(-4deg); text-shadow: 3px 3px 0 var(--pink-soft);
+  }
+  .squig { width: 130px; height: 28px; display: block; margin: 14px auto 0; }
+  .caption { font-size: .78rem; color: #4b463f; margin: 18px 0 0; text-align: center; min-height: 1.2em; }
+
+  .big { font: 700 clamp(1.8rem, 7.5vw, 2.5rem)/1.02 var(--body); letter-spacing: -.035em; margin: 0 0 8px; color: var(--grey); }
+  .big strong { color: var(--ink); display: block; }
+  .sub { font-size: .85rem; color: #6a645b; margin: 0 0 20px; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--pink-deep); outline-offset: 3px; }
+  button { font: 700 1rem var(--body); cursor: pointer; border: 2px solid var(--ink); min-height: 46px; padding: 0 20px; border-radius: 999px; }
+  .btn-add { background: var(--pink); color: var(--ink); }
+  .btn-main { width: 100%; min-height: 58px; font-size: 1.1rem; background: var(--ink); color: var(--pink); box-shadow: 5px 5px 0 var(--pink); }
+  .btn-main:disabled { opacity: .65; cursor: progress; }
+
+  .ballot { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 14px; }
+  .venue {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start;
+    background: #fffdf7; border: 2px solid var(--ink); border-radius: 14px; padding: 14px;
+  }
+  .venue:nth-child(odd) { transform: rotate(-.5deg); }
+  .venue:nth-child(even) { transform: rotate(.4deg); }
+  .venue:first-child { background: var(--pink-soft); box-shadow: 4px 4px 0 var(--ink); }
+  .rank { font: 400 2.2rem/1 var(--script); color: var(--pink-deep); min-width: 1.1em; text-align: center; }
+  .venue h3 { margin: 0; font: 700 1.15rem/1.2 var(--body); letter-spacing: -.02em; }
+  .meta { font-size: .85rem; color: #4b463f; margin: 2px 0 6px; }
+  .why { font: 400 1.35rem/1.05 var(--hand); margin: 0 0 6px; }
+  .venue a { font-size: .85rem; font-weight: 700; color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--pink-deep); }
+  .move { display: grid; gap: 6px; }
+  .move button { min-height: 40px; width: 44px; padding: 0; background: var(--paper); display: grid; place-items: center; }
+  .move button:disabled { opacity: .3; cursor: default; }
+  .move svg { width: 18px; height: 18px; }
+
+  .status { font: 400 1.5rem/1.1 var(--hand); margin: 16px 0 0; min-height: 1.1em; }
+  .status.err { color: var(--err); }
+  .status a { color: var(--pink-deep); }
+  .empty { background: #fffdf7; border: 2px dashed var(--ink); border-radius: 14px; padding: 18px; margin-bottom: 20px; }
+  .empty p { margin: 0 0 12px; }
+
+  #result[hidden] { display: none; }
+  .envelope { background: var(--pink) var(--grain); padding: 22px 18px 26px; border-radius: 6px; }
+  .envelope::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 64px; background: #ee7db7;
+    clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 6px 6px 0 0; opacity: .9;
+  }
+  .wrapup { position: relative; margin: 0 0 18px; font: 700 clamp(1.8rem, 8vw, 2.6rem)/.95 var(--body); letter-spacing: -.04em; text-align: right; }
+  .wrapup small { display: block; font: 400 1.7rem/1 var(--hand); letter-spacing: 0; }
+  .note {
+    position: relative; background: #fffdf7; padding: 24px 18px; transform: rotate(-1.2deg);
+    box-shadow: 0 8px 18px -8px rgba(80,20,50,.5);
+    background-image: repeating-linear-gradient(transparent 0 30px, #e3dccb 30px 31px);
+  }
+  .note::after { content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 24px; margin-left: -45px; background: rgba(255,224,138,.75); transform: rotate(3deg); }
+  .note p { margin: 0 0 12px; }
+  .tally { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .tally li { display: flex; align-items: baseline; gap: 10px; min-height: 31px; }
+  .tally .n { font: 400 1.5rem/1 var(--script); color: var(--pink-deep); width: 1.2em; }
+  .tally .t { flex: 1; font-weight: 700; }
+  .tally .pts { font: 400 1.4rem/1 var(--hand); }
+  .tally li:first-child .t { font: 400 1.5rem/1.1 var(--script); }
+  footer { text-align: center; font-size: .72rem; color: #4b463f; }
+
+  @media (min-width: 640px) { .slide { padding: 34px 38px; } .btn-main { width: auto; min-width: 240px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: transform .12s ease; }
+    button:active:not(:disabled) { transform: translate(2px, 2px); }
+    .stamp { animation: pop .45s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes pop { from { transform: scale(.85) rotate(-4deg); opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="slide hero tilt-l">
+    <p class="hand">Hi. Time to</p>
+    <p class="hand side">pick where we eat</p>
+    <h1 class="logo">Vote</h1>
+    <svg class="squig" viewBox="0 0 130 28" fill="none" stroke="#1a1816" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 20C20 2 30 28 48 14S70 2 84 16s22 6 44-8"/></svg>
+    <p class="caption" id="eventMeta"></p>
+  </header>
+
+  <section class="slide tilt-r" id="ballotCard">
+    <h2 class="big">rank your favourites,<strong>top pick first.</strong></h2>
+    <p class="sub" id="ballotSub">Use the arrows to move a venue up or down. Your top pick gets the most points.</p>
+
+    <div id="emptyBox" class="empty" hidden>
+      <p>There are no venues to vote on yet. If you're the organiser, generate them once everyone has answered the survey.</p>
+      <button type="button" class="btn-add" id="generate">Generate venues</button>
+    </div>
+
+    <ol class="ballot" id="ballot"></ol>
+
+    <button type="button" class="btn-main" id="submit" hidden>Submit my vote</button>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <section class="slide envelope tilt-l stamp" id="result" hidden aria-live="polite">
+    <p class="wrapup"><small>and</small>the results.</p>
+    <div class="note">
+      <p id="resultIntro">Thanks for voting. Here's how the group is leaning so far.</p>
+      <ol class="tally" id="tally"></ol>
+    </div>
+  </section>
+
+  <footer>posts to <span id="apiLabel"></span></footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var API_BASE = /^https?:$/.test(location.protocol) ? location.origin : "http://127.0.0.1:8000";
+  var $ = function (id) { return document.getElementById(id); };
+
+  var eventId = (function () {
+    var m = location.pathname.match(/\/vote\/([^\/?#]+)/);
+    if (m) return decodeURIComponent(m[1]);
+    var q = new URLSearchParams(location.search);
+    return q.get("event_id") || q.get("id") || "";
+  })();
+
+  function store(k) { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  var participantId = store("gt_participant_" + eventId);
+
+  var venues = [];
+  var ballot = $("ballot"), statusEl = $("status"), submitBtn = $("submit");
+  $("apiLabel").textContent = API_BASE + "/events/" + (eventId || "{event_id}") + "/votes";
+
+  function setStatus(html, isErr) {
+    statusEl.innerHTML = "";
+    if (html instanceof Node) statusEl.appendChild(html); else statusEl.textContent = html || "";
+    statusEl.className = "status" + (isErr ? " err" : "");
+  }
+
+  function surveyLinkNode(text) {
+    var span = document.createElement("span");
+    span.appendChild(document.createTextNode(text + " "));
+    var a = document.createElement("a");
+    a.href = API_BASE + "/survey/" + encodeURIComponent(eventId);
+    a.textContent = "Open the survey";
+    span.appendChild(a);
+    return span;
+  }
+
+  /* ---------- venues ---------- */
+  var ARROW_UP = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l6-6 6 6"/></svg>';
+  var ARROW_DOWN = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg>';
+
+  function money(n) { return typeof n === "number" ? "about $" + Math.round(n) + " AUD each" : ""; }
+
+  function render(focusId, focusDir) {
+    ballot.textContent = "";
+    venues.forEach(function (v, i) {
+      var li = document.createElement("li");
+      li.className = "venue";
+
+      var rank = document.createElement("div");
+      rank.className = "rank"; rank.textContent = String(i + 1);
+      rank.setAttribute("aria-hidden", "true");
+
+      var body = document.createElement("div");
+      var h = document.createElement("h3"); h.textContent = v.name || "Venue";
+      var meta = document.createElement("div"); meta.className = "meta";
+      meta.textContent = [v.suburb, money(v.estimated_cost_aud)].filter(Boolean).join(", ");
+      body.appendChild(h); body.appendChild(meta);
+      if (v.why_it_fits) { var why = document.createElement("p"); why.className = "why"; why.textContent = v.why_it_fits; body.appendChild(why); }
+      if (v.maps_url && /^https?:\/\//i.test(v.maps_url)) {
+        var a = document.createElement("a"); a.href = v.maps_url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open in Maps";
+        body.appendChild(a);
+      }
+
+      var move = document.createElement("div"); move.className = "move";
+      var up = document.createElement("button"); up.type = "button"; up.innerHTML = ARROW_UP;
+      up.setAttribute("aria-label", "Move " + (v.name || "venue") + " up, now " + (i + 1) + " of " + venues.length);
+      up.disabled = i === 0; up.dataset.dir = "up";
+      var down = document.createElement("button"); down.type = "button"; down.innerHTML = ARROW_DOWN;
+      down.setAttribute("aria-label", "Move " + (v.name || "venue") + " down, now " + (i + 1) + " of " + venues.length);
+      down.disabled = i === venues.length - 1; down.dataset.dir = "down";
+      up.addEventListener("click", function () { moveVenue(i, -1); });
+      down.addEventListener("click", function () { moveVenue(i, 1); });
+      move.appendChild(up); move.appendChild(down);
+
+      li.appendChild(rank); li.appendChild(body); li.appendChild(move);
+      ballot.appendChild(li);
+
+      if (focusId != null && String(v.id) === String(focusId)) {
+        var target = focusDir === "up" && !up.disabled ? up : (!down.disabled ? down : up);
+        if (focusDir === "down" && !down.disabled) target = down;
+        setTimeout(function () { target.focus(); }, 0);
+      }
+    });
+  }
+
+  function moveVenue(i, delta) {
+    var j = i + delta;
+    if (j < 0 || j >= venues.length) return;
+    var item = venues.splice(i, 1)[0];
+    venues.splice(j, 0, item);
+    render(item.id, delta < 0 ? "up" : "down");
+  }
+
+  function setVenues(list) {
+    venues = (list || []).filter(function (v) { return v && v.id != null; });
+    $("emptyBox").hidden = venues.length > 0;
+    submitBtn.hidden = venues.length === 0 || !!store("gt_voted_" + eventId);
+    $("ballotSub").hidden = venues.length === 0;
+    render();
+  }
+
+  function pickList(data) {
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.recommendations)) return data.recommendations;
+    return [];
+  }
+
+  /* ---------- load ---------- */
+  if (!eventId) {
+    setStatus("This link is missing an event ID. Ask the organiser to resend it.", true);
+    $("emptyBox").hidden = true;
+  } else {
+    // Assumed endpoints: GET /events/{id} and GET /events/{id}/recommendations
+    fetch(API_BASE + "/events/" + encodeURIComponent(eventId))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (ev) {
+        if (ev && ev.title) { $("eventMeta").textContent = ev.title + (ev.city ? " in " + ev.city : ""); }
+      }).catch(function () {});
+
+    fetch(API_BASE + "/events/" + encodeURIComponent(eventId) + "/recommendations")
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .catch(function () { return []; })
+      .then(function (data) { setVenues(pickList(data)); });
+
+    if (!participantId) {
+      setStatus(surveyLinkNode("We don't know who you are on this device yet."), true);
+    } else if (store("gt_voted_" + eventId)) {
+      setStatus("You've already voted from this device. Thanks!");
+    }
+  }
+
+  /* ---------- generate (organiser) ---------- */
+  $("generate").addEventListener("click", function () {
+    var btn = this;
+    btn.disabled = true; btn.textContent = "Generating\u2026"; setStatus("");
+    fetch(API_BASE + "/events/" + encodeURIComponent(eventId) + "/recommendations", { method: "POST" })
+      .then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (data) {
+          if (!res.ok) throw new Error((data && typeof data.detail === "string") ? data.detail : "The server replied " + res.status + ".");
+          return data;
+        });
+      })
+      .then(function (data) {
+        setVenues(pickList(data));
+        if (data && data.budget_ceiling_aud != null) {
+          $("ballotSub").textContent = "Group budget ceiling: $" + data.budget_ceiling_aud + " AUD each. Use the arrows to move a venue up or down. Your top pick gets the most points.";
+        }
+      })
+      .catch(function (err) {
+        setStatus(err instanceof TypeError ? "Can\u2019t reach " + API_BASE + ". Check the server is running and allows CORS from this page." : err.message, true);
+      })
+      .then(function () { btn.disabled = false; btn.textContent = "Generate venues"; });
+  });
+
+  /* ---------- submit ---------- */
+  submitBtn.addEventListener("click", function () {
+    if (!participantId) { setStatus(surveyLinkNode("Answer the survey first so your vote has a name on it."), true); return; }
+    submitBtn.disabled = true; submitBtn.textContent = "Sending\u2026"; setStatus("");
+
+    fetch(API_BASE + "/events/" + encodeURIComponent(eventId) + "/votes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        participant_id: participantId,
+        ranked_venue_ids: venues.map(function (v) { return v.id; })
+      })
+    })
+    .then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (_) {}
+        if (!res.ok) {
+          var detail = data && (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail || data));
+          throw new Error("The server replied " + res.status + (detail ? ": " + detail : "."));
+        }
+        return data;
+      });
+    })
+    .then(function (data) {
+      save("gt_voted_" + eventId, "1");
+      showTally(data);
+      submitBtn.hidden = true;
+      setStatus("Vote sent. Thanks!");
+    })
+    .catch(function (err) {
+      setStatus(err instanceof TypeError ? "Can\u2019t reach " + API_BASE + ". Check the server is running and allows CORS from this page." : err.message, true);
+      submitBtn.disabled = false; submitBtn.textContent = "Submit my vote";
+    });
+  });
+
+  /* ---------- tally (shape of borda_count() is unknown, so be forgiving) ---------- */
+  function normalizeTally(t) {
+    var arr = null;
+    if (Array.isArray(t)) arr = t;
+    else if (t && typeof t === "object") {
+      ["results", "tally", "ranking", "rankings", "scores", "leaderboard"].some(function (k) {
+        if (Array.isArray(t[k])) { arr = t[k]; return true; }
+        if (t[k] && typeof t[k] === "object") { t = t[k]; return false; }
+        return false;
+      });
+      if (!arr) {
+        arr = Object.keys(t).filter(function (k) { return typeof t[k] === "number"; })
+          .map(function (k) { return [k, t[k]]; });
+      }
+    }
+    return (arr || []).map(function (it) {
+      if (Array.isArray(it)) return { id: it[0], score: it[1] };
+      if (it && typeof it === "object") {
+        var id = it.venue_id != null ? it.venue_id : (it.id != null ? it.id : it.venue);
+        var score = it.score != null ? it.score : (it.points != null ? it.points : (it.total != null ? it.total : (it.borda != null ? it.borda : it.count)));
+        return { id: id, score: score, name: it.name };
+      }
+      return { id: it, score: null };
+    }).sort(function (a, b) { return (typeof b.score === "number" ? b.score : 0) - (typeof a.score === "number" ? a.score : 0); });
+  }
+
+  function showTally(data) {
+    var rows = normalizeTally(data);
+    var list = $("tally"); list.textContent = "";
+    var byId = {};
+    venues.forEach(function (v) { byId[String(v.id)] = v; });
+    rows.forEach(function (r, i) {
+      var li = document.createElement("li");
+      var n = document.createElement("span"); n.className = "n"; n.textContent = String(i + 1);
+      var t = document.createElement("span"); t.className = "t";
+      var v = byId[String(r.id)];
+      t.textContent = (v && v.name) || r.name || String(r.id);
+      li.appendChild(n); li.appendChild(t);
+      if (typeof r.score === "number") {
+        var p = document.createElement("span"); p.className = "pts"; p.textContent = r.score + (r.score === 1 ? " pt" : " pts");
+        li.appendChild(p);
+      }
+      list.appendChild(li);
+    });
+    if (!rows.length) $("resultIntro").textContent = "Thanks for voting. Your ballot has been counted.";
+    var box = $("result"); box.hidden = false;
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+})();
+</script>
+</body>
+</html>

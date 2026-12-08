@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GetTogether Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Reenie+Beanie&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --taupe: #b9ae9f;
+    --paper: #f1ece0;
+    --ink: #1a1816;
+    --grey: #a9a49b;
+    --pink: #f48fc3;
+    --pink-deep: #e0509d;
+    --pink-soft: #f9c6e0;
+    --err: #c0214f;
+    --script: "Shrikhand", "Georgia", serif;
+    --hand: "Reenie Beanie", "Bradley Hand", "Segoe Print", cursive;
+    --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .14 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); background: var(--taupe);
+    font: 400 1rem/1.5 var(--body);
+    padding: max(18px, env(safe-area-inset-top)) 14px max(40px, env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 22px; }
+  .slide {
+    position: relative; background: var(--paper) var(--grain); border-radius: 6px;
+    padding: 26px 22px; box-shadow: 0 2px 0 rgba(0,0,0,.04), 0 18px 30px -18px rgba(40,30,20,.55);
+  }
+  .tilt-l { transform: rotate(-.6deg); }
+  .tilt-r { transform: rotate(.5deg); }
+  .hand { font-family: var(--hand); font-size: 1.7rem; line-height: 1; margin: 0; }
+
+  .hero { padding-top: 30px; overflow: hidden; }
+  .hero .hand.side { position: absolute; right: 20px; top: 62px; font-size: 1.5rem; transform: rotate(4deg); max-width: 11ch; }
+  .logo {
+    font: 400 clamp(2.6rem, 13vw, 5.2rem)/.9 var(--script); color: var(--pink); margin: 26px 0 0;
+    text-align: center; transform: rotate(-3deg); text-shadow: 3px 3px 0 var(--pink-soft);
+    overflow-wrap: anywhere;
+  }
+  .squig { width: 130px; height: 28px; display: block; margin: 14px auto 0; }
+  .caption { font-size: .78rem; color: #4b463f; margin: 18px 0 0; text-align: center; min-height: 1.2em; }
+
+  .big { font: 700 clamp(1.8rem, 7.5vw, 2.5rem)/1.02 var(--body); letter-spacing: -.035em; margin: 0 0 22px; color: var(--grey); }
+  .big strong { color: var(--ink); display: block; }
+  .field { margin-bottom: 26px; }
+  label, .label { display: block; font: 400 1.55rem/1 var(--hand); margin-bottom: 2px; }
+  .sub { font-size: .8rem; color: #6a645b; margin: 4px 0 8px; display: block; font-family: var(--body); }
+  input[type=text], input[type=date] {
+    width: 100%; font: 500 1.05rem var(--body); color: var(--ink); background: transparent;
+    border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 10px 2px; min-height: 48px;
+  }
+  input::placeholder { color: #9b958b; }
+  input:focus { outline: none; background: var(--pink-soft); border-bottom-color: var(--pink-deep); }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--pink-deep); outline-offset: 3px; }
+  button { font: 700 1rem var(--body); cursor: pointer; border: 2px solid var(--ink); min-height: 46px; padding: 0 20px; border-radius: 999px; }
+  .row { display: flex; gap: 10px; align-items: flex-end; margin-top: 10px; }
+  .row > input { flex: 1; min-width: 0; }
+  .btn-add { background: var(--pink); color: var(--ink); }
+  .btn-main {
+    width: 100%; min-height: 58px; font-size: 1.1rem; background: var(--ink); color: var(--pink);
+    box-shadow: 5px 5px 0 var(--pink);
+  }
+  .btn-main:disabled { opacity: .65; cursor: progress; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .chip {
+    min-height: 42px; padding: 0 16px; background: transparent; color: var(--ink); font-weight: 500; font-size: .92rem;
+    border: 2px solid var(--ink);
+  }
+  .chip:nth-child(odd) { transform: rotate(-1.5deg); }
+  .chip:nth-child(even) { transform: rotate(1.2deg); }
+  .chip[aria-pressed="true"] { background: var(--pink); font-weight: 700; box-shadow: 3px 3px 0 var(--ink); }
+  .chip.date { font-weight: 700; }
+
+  .budget { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .budget output { font: 400 2.2rem/1 var(--script); color: var(--pink-deep); }
+  .budget span { font-size: .85rem; color: #6a645b; }
+  input[type=range] { width: 100%; margin: 12px 0 0; accent-color: var(--pink-deep); height: 32px; }
+
+  .status { font: 400 1.5rem/1.1 var(--hand); margin: 16px 0 0; min-height: 1.1em; }
+  .status.err { color: var(--err); }
+  .empty { font-size: .9rem; color: #6a645b; margin: 8px 0 0; }
+
+  #result[hidden] { display: none; }
+  .envelope { background: var(--pink) var(--grain); padding: 22px 18px 26px; border-radius: 6px; }
+  .envelope::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 64px; background: #ee7db7;
+    clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 6px 6px 0 0; opacity: .9;
+  }
+  .wrapup { position: relative; margin: 0 0 18px; font: 700 clamp(1.8rem, 8vw, 2.6rem)/.95 var(--body); letter-spacing: -.04em; text-align: right; }
+  .wrapup small { display: block; font: 400 1.7rem/1 var(--hand); letter-spacing: 0; }
+  .note {
+    position: relative; background: #fffdf7; padding: 24px 18px; transform: rotate(-1.2deg);
+    box-shadow: 0 8px 18px -8px rgba(80,20,50,.5);
+    background-image: repeating-linear-gradient(transparent 0 30px, #e3dccb 30px 31px);
+  }
+  .note::after {
+    content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 24px; margin-left: -45px;
+    background: rgba(255,224,138,.75); transform: rotate(3deg);
+  }
+  .note p { margin: 0 0 14px; }
+  .note .name { font: 400 1.8rem/1.1 var(--script); color: var(--pink-deep); }
+  .note a.btn {
+    display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px;
+    background: var(--ink); color: var(--pink); font-weight: 700; text-decoration: none; box-shadow: 4px 4px 0 var(--pink);
+  }
+  footer { text-align: center; font-size: .72rem; color: #4b463f; }
+
+  @media (min-width: 640px) {
+    .slide { padding: 34px 38px; }
+    .btn-main { width: auto; min-width: 240px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: transform .12s ease; }
+    button:active { transform: translate(2px, 2px); }
+    .stamp { animation: pop .45s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes pop { from { transform: scale(.85) rotate(-4deg); opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="slide hero tilt-l">
+    <p class="hand">Hi. You're invited to</p>
+    <p class="hand side">tell us what works</p>
+    <h1 class="logo" id="eventTitle">a Get Together</h1>
+    <svg class="squig" viewBox="0 0 130 28" fill="none" stroke="#1a1816" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 20C20 2 30 28 48 14S70 2 84 16s22 6 44-8"/></svg>
+    <p class="caption" id="eventMeta"></p>
+  </header>
+
+  <form class="slide tilt-r" id="form" novalidate>
+    <h2 class="big">one quick survey,<strong>then we pick together.</strong></h2>
+
+    <div class="field">
+      <label for="name">your name?</label>
+      <input type="text" id="name" name="name" placeholder="Sam" autocomplete="given-name" required>
+    </div>
+
+    <div class="field" id="datesField">
+      <span class="label" id="dates-label">which days could you make?</span>
+      <span class="sub" id="datesSub">Tap every day that works.</span>
+      <div class="chips" id="dateChips" role="group" aria-labelledby="dates-label"></div>
+      <div class="row" id="datePickRow" hidden>
+        <input type="date" id="datePick" aria-labelledby="dates-label">
+        <button type="button" class="btn-add" id="addDate">Add date</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="budget">your max budget?</label>
+      <span class="sub">Per person, in Australian dollars.</span>
+      <div class="budget"><output id="budgetOut" for="budget">$60</output><span>AUD</span></div>
+      <input type="range" id="budget" min="10" max="300" step="5" value="60">
+    </div>
+
+    <div class="field" data-group="dietary">
+      <span class="label" id="diet-label">any dietary needs?</span>
+      <span class="sub">Skip this if there's nothing to flag.</span>
+      <div class="chips" role="group" aria-labelledby="diet-label"></div>
+      <div class="row"><input type="text" placeholder="Something else" aria-label="Add another dietary need"><button type="button" class="btn-add">Add</button></div>
+    </div>
+
+    <div class="field" data-group="cuisines">
+      <span class="label" id="cuisine-label">what are you hungry for?</span>
+      <span class="sub">Pick as many as you like.</span>
+      <div class="chips" role="group" aria-labelledby="cuisine-label"></div>
+      <div class="row"><input type="text" placeholder="Something else" aria-label="Add another cuisine"><button type="button" class="btn-add">Add</button></div>
+    </div>
+
+    <div class="field" data-group="vibes">
+      <span class="label" id="vibe-label">what's the vibe?</span>
+      <span class="sub">Pick as many as you like.</span>
+      <div class="chips" role="group" aria-labelledby="vibe-label"></div>
+      <div class="row"><input type="text" placeholder="Something else" aria-label="Add another vibe"><button type="button" class="btn-add">Add</button></div>
+    </div>
+
+    <button type="submit" class="btn-main" id="submit">Send my answers</button>
+    <p class="status" id="status" role="status"></p>
+  </form>
+
+  <section class="slide envelope tilt-l stamp" id="result" hidden aria-live="polite">
+    <p class="wrapup"><small>and</small>you're in.</p>
+    <div class="note">
+      <p class="name" id="thanksName"></p>
+      <p>Your answers are saved. Once everyone has replied, you can vote on the shortlist.</p>
+      <a class="btn" id="voteLink" href="#">Go to voting</a>
+    </div>
+    <div id="shareBlock" hidden style="margin-top: 18px;">
+        <p style="font-weight: 700; margin-bottom: 6px;">Share this survey link with your friends:</p>
+        <input type="text" id="shareUrl" readonly style="margin-bottom: 10px;">
+        <button type="button" class="btn-add" id="copyShare">Copy link</button>
+      </div>
+  </section>
+
+  <footer>posts to <span id="apiLabel"></span></footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  // Same origin when served by the API, otherwise the local dev server.
+  var API_BASE = /^https?:$/.test(location.protocol) ? location.origin : "http://127.0.0.1:8000";
+  var $ = function (id) { return document.getElementById(id); };
+
+  var OPTIONS = {
+    dietary:  ["Vegetarian", "Vegan", "Gluten-free", "Dairy-free", "Nut allergy", "Halal", "Kosher", "Pescatarian"],
+    cuisines: ["Italian", "Japanese", "Thai", "Korean", "Mexican", "Indian", "Chinese", "Vietnamese", "Middle Eastern", "Modern Australian"],
+    vibes:    ["Casual", "Cosy", "Lively", "Fancy", "Outdoors", "Waterfront", "Live music", "Quiet chat"]
+  };
+
+  // Event ID: /survey/{id}, or ?event_id= / ?id= as a fallback.
+  var eventId = (function () {
+    var m = location.pathname.match(/\/survey\/([^\/?#]+)/);
+    if (m) return decodeURIComponent(m[1]);
+    var q = new URLSearchParams(location.search);
+    return q.get("event_id") || q.get("id") || "";
+  })();
+
+  var statusEl = $("status"), submitBtn = $("submit");
+  var picked = { dietary: [], cuisines: [], vibes: [] };
+  var availDates = [];       // selected dates
+  var manualDates = false;   // true when the event's dates couldn't be loaded
+  $("apiLabel").textContent = API_BASE + "/events/" + (eventId || "{event_id}") + "/responses";
+
+  function setStatus(msg, isErr) {
+    statusEl.textContent = msg || "";
+    statusEl.className = "status" + (isErr ? " err" : "");
+  }
+  function pretty(s) {
+    var d = new Date(s + "T00:00:00");
+    return isNaN(d) ? s : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  }
+  function isValidDate(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var d = new Date(s + "T00:00:00Z");
+    return !isNaN(d) && d.toISOString().slice(0, 10) === s;
+  }
+
+  /* ---------- toggle chips ---------- */
+  function makeChip(label, list, extraClass) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (extraClass ? " " + extraClass : "");
+    b.textContent = label;
+    var on = list.indexOf(label) !== -1;
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.addEventListener("click", function () {
+      var i = list.indexOf(label);
+      if (i === -1) list.push(label); else list.splice(i, 1);
+      b.setAttribute("aria-pressed", i === -1 ? "true" : "false");
+    });
+    return b;
+  }
+
+  document.querySelectorAll("[data-group]").forEach(function (field) {
+    var key = field.getAttribute("data-group");
+    var box = field.querySelector(".chips");
+    var input = field.querySelector("input");
+    var addBtn = field.querySelector(".btn-add");
+    OPTIONS[key].forEach(function (o) { box.appendChild(makeChip(o, picked[key])); });
+    function addCustom() {
+      var v = input.value.trim();
+      if (!v) return;
+      var exists = OPTIONS[key].concat(picked[key]).some(function (o) { return o.toLowerCase() === v.toLowerCase(); });
+      if (!exists) { picked[key].push(v); box.appendChild(makeChip(v, picked[key])); }
+      input.value = "";
+    }
+    addBtn.addEventListener("click", addCustom);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addCustom(); } });
+  });
+
+  /* ---------- dates ---------- */
+  var dateBox = $("dateChips");
+  function showDateOptions(list) {
+    dateBox.textContent = "";
+    list.forEach(function (d) { dateBox.appendChild(makeChip(d, availDates, "date")); });
+    dateBox.querySelectorAll(".chip").forEach(function (b, i) { b.textContent = pretty(list[i]); });
+  }
+  function enableManualDates() {
+    manualDates = true;
+    $("datesSub").textContent = "Add every day that works for you.";
+    $("datePickRow").hidden = false;
+    $("datePick").min = new Date().toISOString().slice(0, 10);
+  }
+  $("addDate").addEventListener("click", function () {
+    var v = $("datePick").value;
+    if (!isValidDate(v)) { setStatus("Pick a date first, then hit Add date.", true); return; }
+    if (availDates.indexOf(v) === -1) {
+      availDates.push(v); availDates.sort();
+      dateBox.textContent = "";
+      availDates.forEach(function (d) {
+        var b = makeChip(d, availDates, "date"); b.textContent = pretty(d); dateBox.appendChild(b);
+      });
+    }
+    $("datePick").value = ""; setStatus("");
+  });
+
+  /* ---------- budget ---------- */
+  $("budget").addEventListener("input", function () { $("budgetOut").textContent = "$" + this.value; });
+
+  /* ---------- load event details ---------- */
+  if (!eventId) {
+    setStatus("This link is missing an event ID. Ask the organiser to resend it.", true);
+  } else {
+    fetch(API_BASE + "/events/" + encodeURIComponent(eventId))
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (ev) {
+        if (ev.title) { $("eventTitle").textContent = ev.title; document.title = ev.title + " | GetTogether Survey"; }
+        if (ev.city) $("eventMeta").textContent = "in " + ev.city;
+        var cds = (ev.candidate_dates || []).filter(isValidDate).sort();
+        if (cds.length) showDateOptions(cds); else enableManualDates();
+      })
+      .catch(enableManualDates);
+  }
+
+  /* ---------- submit ---------- */
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("name").value.trim();
+    if (!eventId) { setStatus("This link is missing an event ID.", true); return; }
+    if (!name) { setStatus("Add your name.", true); $("name").focus(); return; }
+    if (!availDates.length) { setStatus("Choose at least one day that works.", true); return; }
+
+    submitBtn.disabled = true; submitBtn.textContent = "Sending\u2026"; setStatus("");
+
+    fetch(API_BASE + "/events/" + encodeURIComponent(eventId) + "/responses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: name,
+        available_dates: availDates.slice().sort(),
+        max_budget_aud: Number($("budget").value),
+        dietary_needs: picked.dietary,
+        preferred_cuisines: picked.cuisines,
+        preferred_vibes: picked.vibes
+      })
+    })
+    .then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (_) {}
+        if (!res.ok) {
+          var detail = data && (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail || data));
+          throw new Error("The server replied " + res.status + (detail ? ": " + detail : "."));
+        }
+        return data || {};
+      });
+    })
+    .then(function () {
+      $("thanksName").textContent = "Thanks, " + name + ".";
+      $("voteLink").href = API_BASE + "/vote/" + encodeURIComponent(eventId);
+      if (eventId) {
+        var shareUrl = API_BASE + "/survey/" + encodeURIComponent(eventId);
+        $("shareUrl").value = shareUrl;
+        $("shareBlock").hidden = false;
+      }
+      var box = $("result");
+      box.hidden = false;
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+      submitBtn.textContent = "Sent";
+    })
+    .catch(function (err) {
+      setStatus(err instanceof TypeError
+        ? "Can\u2019t reach " + API_BASE + ". Check the server is running and allows CORS from this page."
+        : err.message, true);
+      submitBtn.disabled = false; submitBtn.textContent = "Send my answers";
+    });
+  });
+  if ($("copyShare")) {
+    $("copyShare").addEventListener("click", function () {
+      var val = $("shareUrl").value;
+      if (!val) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(val).then(function () {
+          $("copyShare").textContent = "Copied!";
+          setTimeout(function () { $("copyShare").textContent = "Copy link"; }, 1600);
+        });
+      } else {
+        $("shareUrl").select();
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
